@@ -7,13 +7,19 @@ function toggleMenu(open) {
 }
 menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'));
 nav.addEventListener('click', () => toggleMenu(false));
+document.addEventListener('pointerdown', event => {
+  if (nav.classList.contains('open') && !event.target.closest('.mast')) toggleMenu(false);
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && nav.classList.contains('open')) { toggleMenu(false); menu.focus(); }
 });
 document.querySelectorAll('.pager button').forEach(button => {
   button.addEventListener('click', () => {
     const image = document.querySelector('.hero-photo');
-    image.src = '/ma-vidros/assets/' + button.dataset.img + '.webp';
+    const asset = new URL(image.getAttribute('src'), document.baseURI);
+    const file = new URL(button.dataset.img + '.webp', asset);
+    image.closest('picture').querySelector('source').srcset = new URL(button.dataset.img + '-capa.webp', asset).href;
+    image.src = file.href;
     image.alt = button.dataset.alt;
     document.querySelector('#slide-label').textContent = button.dataset.label;
     document.querySelectorAll('.pager button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
